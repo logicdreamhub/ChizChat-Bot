@@ -69,10 +69,15 @@ pub enum Found {
 }
 
 impl Faq {
+    /// Reads and checks the FAQ file, without the meaning model.
+    pub fn read(path: &Path) -> Result<Self> {
+        let text = fs::read_to_string(path).with_context(|| format!("cannot read the FAQ file {}", path.display()))?;
+        Self::parse(&text).with_context(|| format!("in {}", path.display()))
+    }
+
     /// `model` is the folder `get-model` fills.
     pub fn load(path: &Path, model: &Path) -> Result<Self> {
-        let text = fs::read_to_string(path).with_context(|| format!("cannot read the FAQ file {}", path.display()))?;
-        let mut faq = Self::parse(&text).with_context(|| format!("in {}", path.display()))?;
+        let mut faq = Self::read(path)?;
         if meaning::is_installed(model) {
             let questions = faq.entries.iter().enumerate()
                 .flat_map(|(i, e)| e.questions.iter().map(move |q| (i, q.as_str())));

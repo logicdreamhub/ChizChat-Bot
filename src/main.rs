@@ -13,7 +13,7 @@ mod picture;
 mod relay;
 mod wire;
 
-use std::{fs, path::{Path, PathBuf}, time::Duration};
+use std::{env, fs, path::{Path, PathBuf}, time::Duration};
 
 use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
@@ -62,6 +62,8 @@ enum Cmd {
     GetModel,
     /// Try a question on the FAQ file, without ChizChat
     Ask { question: String },
+    /// Check bot.toml, faq.md and the commands without starting the bot
+    Check,
     /// Run the bot
     Run,
 }
@@ -147,8 +149,50 @@ async fn main() -> Result<()> {
             }
             Ok(())
         }
+        Cmd::Check => check(&cli.dir),
         Cmd::Run => run(cli.dir).await,
     }
+}
+
+fn check(dir: &Path) -> Result<()> {
+    let config = Config::load(dir)?;
+    if let Some(faq) = &config.faq {
+        faq::Faq::read(&dir.join(&faq.file))?;
+    }
+    for c in &config.commands {
+        let program = &c.run[0];
+        if !program_found(dir, program) {
+            eprintln!("warning: command {:?}: {program:?} not found", c.words.join(" or "));
+        }
+    }
+    println!("{} is ready", config.name);
+    Ok(())
+}
+
+/// A program with a path is looked for in the bot's folder; a bare name on PATH.
+fn program_found(dir: &Path, program: &str) -> bool {
+    let path = Path::new(program);
+    if path.is_absolute() || path.components().count() > 1 {
+        return file_exists(&dir.join(path));
+    }
+    env::var_os("PATH").is_some_and(|paths| env::split_paths(&paths).any(|p| file_exists(&p.join(program))))
+}
+
+fn file_exists(path: &Path) -> bool {
+    if path.is_file() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        let exts = env::var_os("PATHEXT").unwrap_or_else(|| ".COM;.EXE;.BAT;.CMD".into());
+        return exts.to_string_lossy().split(';').any(|ext| {
+            let mut with_ext = path.as_os_str().to_os_string();
+            with_ext.push(ext.trim());
+            Path::new(&with_ext).is_file()
+        });
+    }
+    #[cfg(not(windows))]
+    false
 }
 
 fn init(dir: &Path) -> Result<()> {

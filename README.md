@@ -24,8 +24,12 @@ your FAQ and your own scripts, and your staff can step in at any time.
 
 ## Quick start
 
-You need ChizChat on your phone or computer, and Python 3 for the sample command. Get the bot in one
-of these ways:
+**1. Get the ChizChat app**, version 3.5.0 or newer, to chat with your bot:
+[Google Play](https://play.google.com/store/apps/details?id=com.sagitta.chizchat) or
+[downloads for Android, Windows and Linux](https://github.com/logicdreamhub/ChizChat/releases/latest).
+New to it? See the [user guide](https://github.com/logicdreamhub/ChizChat/blob/main/USER_GUIDE.md).
+
+**2. Get the bot** in one of these ways. The sample command also needs Python 3.
 
 - **Download:** take the file for your system from
   [Releases](https://github.com/logicdreamhub/ChizChat-Bot/releases) and unpack it. The Linux files
@@ -35,12 +39,14 @@ of these ways:
 - **Build it:** with [Rust](https://rustup.rs) 1.94.1 or newer and a C compiler, run
   `cargo build --release` in a copy of this repository. The program is then in `target/release`.
 
-In the folder with the program:
+**3. Start it**, in the folder with the program:
 
 ```bash
 ./chizchat-bot --dir my-bot init
 ./chizchat-bot --dir my-bot run
 ```
+
+**4. Say hello:**
 
 1. Copy the `chizchat://invite/...` link it prints.
 2. In ChizChat, open **Add Friend**, paste it under **Got an invite?** and send the request. The bot
@@ -92,7 +98,8 @@ print(f"Hello {request['user']['name']}, you wrote: {request['args']}")
 
 ## Good to know
 
-- Your customers need the ChizChat app. The app itself is free, but it is not open source.
+- Your customers need the [ChizChat app](https://github.com/logicdreamhub/ChizChat). It is free, but
+  it is not open source.
 - Phones find the bot through a small relay that the ChizChat project runs. It introduces the two
   sides, and your messages do not pass through it. If the relay is down, new connections fail.
 - Some strict networks block direct connections. For those, add your own TURN server to `bot.toml`.

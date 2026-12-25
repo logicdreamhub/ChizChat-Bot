@@ -1,0 +1,61 @@
+# Push a tag such as v0.1.0 to build the downloads into a draft release. Check the draft, then
+# publish it by hand; docker.yml does the rest. "Run workflow" only builds, as a rehearsal.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-24.04 }
+          - { name: linux-arm64, os: ubuntu-24.04-arm }
+          - { name: windows-x64, os: windows-2025 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag and Cargo.toml must agree
+        if: github.ref_type == 'tag'
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Try the program
+        run: |
+          target/release/chizchat-bot --dir try init
+          target/release/chizchat-bot --dir try ask "do you deliver" | grep "Metro Manila"
+          rm -r try
+      - run: python tools/package.py ${{ matrix.name }} || python3 tools/package.py ${{ matrix.name }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - run: cd files && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md

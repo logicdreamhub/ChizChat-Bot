@@ -1,0 +1,15 @@
+# Runs bots in the background: they start with the computer and restart after a crash.
+# The name after the @ is the bot's folder in ~/bots. See docs/hosting.md.
+[Unit]
+Description=ChizChat bot %i
+# Keep trying, however often it fails.
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/bin/chizchat-bot --dir %h/bots/%i run
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

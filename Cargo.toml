@@ -1,0 +1,52 @@
+[package]
+name = "chizchat-bot"
+version = "0.1.0"
+edition = "2024"
+description = "Self-hosted bot server for ChizChat"
+license = "MIT"
+rust-version = "1.94.1"
+
+[dependencies]
+aes-gcm = "0.11.1"
+anthropic = "0.5.0"
+anyhow = "1.0.105"
+base64 = "0.23.1"
+bytes = "1.12.2"
+clap = { version = "4.6.10", features = ["derive"] }
+futures-util = "0.3.34"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+jiff = "1.1.1"
+p256 = { version = "0.14.0", features = ["ecdsa", "pkcs8"] }
+qrcode = { version = "0.15.0", default-features = false }
+rand = "0.10.5"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws-lc-rs"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util", "signal", "net"] }
+tokio-tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
+toml = "1.2.3"
+tracing = "0.1.45"
+tracing-appender = "0.2.6"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+tract-onnx = "0.23.12"
+webrtc = "0.17.4"
+
+# Full debug information made this build 16 GB.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+# WebRTC and crypto are very slow unoptimised; this keeps debug builds usable.
+opt-level = 1
+
+[profile.release]
+strip = true
+lto = "thin"
+
+[dev-dependencies]
+anthropic = { version = "0.5.0", features = ["test-util"] }

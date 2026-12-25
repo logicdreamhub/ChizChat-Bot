@@ -1,0 +1,30 @@
+name = "Mabuhay Clinic"
+welcome = "Hi! Send \"slots\" to see free times and book a visit. Please do not send medical details here. In an emergency, call 911."
+fallback = "Sorry, I don't know that one. Send \"help\" to see what I can do."
+
+[faq]
+file = "faq.md"
+
+[[command]]
+match = ["slots"]
+description = "Show the next free times"
+run = ["node", "clinic.mjs"]
+
+# Bookings belong to a person, so these need an app that proved who it is.
+[[command]]
+match = ["book"]
+description = "Book a time: book, then its code"
+run = ["node", "clinic.mjs"]
+verified_only = true
+
+[[command]]
+match = ["mine"]
+description = "Show your booking"
+run = ["node", "clinic.mjs"]
+verified_only = true
+
+[[command]]
+match = ["cancel"]
+description = "Cancel your booking"
+run = ["node", "clinic.mjs"]
+verified_only = true

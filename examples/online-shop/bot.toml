@@ -1,0 +1,11 @@
+name = "Tindahan Shop"
+welcome = "Hi! Ask me about delivery, payment or returns. To follow an order, send: order 1001 4567 (order number, then the last 4 digits of your phone number)."
+fallback = "Sorry, I don't know that one. Send \"help\" to see what I can do."
+
+[faq]
+file = "faq.md"
+
+[[command]]
+match = ["order", "track"]
+description = "Follow an order: order, its number, and the last 4 digits of your phone number"
+run = ["python3", "order.py"]

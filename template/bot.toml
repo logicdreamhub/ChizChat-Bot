@@ -1,0 +1,58 @@
+# The name people see in ChizChat.
+name = "Demo Bot"
+
+# A JPEG, PNG or WebP picture in this folder, shown as the bot's profile photo.
+# photo = "logo.png"
+
+# Sent once, when someone adds the bot.
+welcome = "Hi! I'm a demo bot. Send \"balance\" to check your balance, or \"help\" to see everything."
+
+# Sent when no command matches.
+fallback = "Sorry, I don't know that one. Send \"help\" to see what I can do."
+
+# false: nobody new can add the bot; people already added keep working.
+accept_new_users = true
+
+# Chats are saved in data/history so that you can read and answer them in ChizChat:
+# run `chizchat-bot owner-code` and send the code to the bot. keep_days = 0 turns this off.
+[history]
+keep_days = 90
+notice = "Messages with this bot are saved, and our staff can read and answer them."
+
+# Questions and answers in your own words. Free, and nothing leaves this computer. What the bot
+# cannot answer is marked "Needs an answer" in Bot chats.
+# Run `chizchat-bot get-model` once so that it also recognises questions in other words.
+[faq]
+file = "faq.md"
+# no_answer = "Sorry, I don't have an answer to that. I've told our staff, and they can reply to you here."
+
+# A command runs a program. It gets the message as JSON on standard input, and whatever it
+# prints is the reply. Any language works. See scripts/balance.py.
+[[command]]
+match = ["bal", "balance"]
+description = "Check your balance"
+run = ["python3", "scripts/balance.py"]
+timeout_seconds = 10
+# verified_only = true   # for private data: only when the app proved who it is
+
+# Optional: an AI assistant for everything that is not a command. It answers from these
+# instructions and your documents, and runs the commands above when it needs live data.
+# Put the key in the ANTHROPIC_API_KEY environment variable, never in this file. Users'
+# messages and your documents are sent to the AI service, and every answer costs money.
+# [ai]
+# model = "claude-opus-5-6"
+# effort = "medium"               # low, medium or high
+# instructions = "We are Acme Tea in Manila. Open Mon-Sat, 9:00 to 18:00."
+# documents = "docs"              # a folder of .md and .txt files
+# daily_answers_per_user = 50
+# daily_answers = 1000
+# base_url = "http://localhost:8080"  # another server that speaks Anthropic's Messages API
+
+# Optional: a TURN server, for when neither side can reach the other directly.
+# This replaces the default STUN servers, so list one here too.
+# [[ice]]
+# urls = ["stun:stun.cloudflare.com:3478"]
+# [[ice]]
+# urls = ["turn:turn.example.com:3478"]
+# username = "..."
+# credential = "..."

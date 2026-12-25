@@ -1,0 +1,6 @@
+{
+  "secret": "8kgH06WpXOV5lIO23LO-Ga4Let8wnyjiFaLFJaZIDr4",
+  "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4rA7fULHtNVpfLJZwQd8FnH4DKq3GDmvPS8i3v7YdIRiYRirRG-PwX_KrE_izEUjLJeLSsJiDu286VC7IB0zuA",
+  "text": "chizchat-id/1\nroom\nchizchat-a\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4rA7fULHtNVpfLJZwQd8FnH4DKq3GDmvPS8i3v7YdIRiYRirRG-PwX_KrE_izEUjLJeLSsJiDu286VC7IB0zuA\nchizchat-b\notherkey\nnonce\nsha-256 aa\nsha-256 bb",
+  "sig": "K_0ES2jMnUGztjij-RSo-p2bjT4bRpRuM3PuGafbeZoPTikEd2vSJDhdFXTdKkh6IZoebuBEtajA3JxTn_vdgg"
+}

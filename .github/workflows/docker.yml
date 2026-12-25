@@ -1,0 +1,43 @@
+# Runs when a release is published, and packs the very same programs into a Docker image.
+name: Docker image
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.event.release.tag_name }}
+
+jobs:
+  image:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, file: linux-x64, os: ubuntu-24.04 }
+          - { arch: arm64, file: linux-arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          mkdir -p "dist/docker/${{ matrix.arch }}"
+          gh release download "$TAG" --pattern "*-${{ matrix.file }}.tar.gz" --output bot.tar.gz
+          tar xzf bot.tar.gz --strip-components=1 -C "dist/docker/${{ matrix.arch }}"
+          docker build --build-arg TARGETARCH=${{ matrix.arch }} --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$image:${TAG#v}-${{ matrix.arch }}" .
+          docker run --rm "$image:${TAG#v}-${{ matrix.arch }}" --version
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image:${TAG#v}-${{ matrix.arch }}"
+
+  combine:
+    needs: image
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$image:${TAG#v}" -t "$image:latest" "$image:${TAG#v}-amd64" "$image:${TAG#v}-arm64"

@@ -1,0 +1,24 @@
+name = "Bayani School"
+welcome = "Hi! Ask me about enrollment, schedules or fees. To see your own balance, send \"link\" and the code from the student portal."
+fallback = "Sorry, I don't know that one. Send \"help\" to see what I can do."
+
+[faq]
+file = "faq.md"
+
+[[command]]
+match = ["link"]
+description = "Connect your student account: link, then the code from the portal"
+run = ["php", "school.php"]
+verified_only = true
+
+[[command]]
+match = ["tuition", "balance"]
+description = "Show your tuition balance"
+run = ["php", "school.php"]
+verified_only = true
+
+[[command]]
+match = ["unlink"]
+description = "Disconnect your student account"
+run = ["php", "school.php"]
+verified_only = true

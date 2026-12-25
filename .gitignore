@@ -1,0 +1,8 @@
+/target
+/data
+/my-bot
+/examples/*/data
+/examples/*/*.db
+/examples/*/*.db-*
+__pycache__
+/dist
